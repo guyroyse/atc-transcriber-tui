@@ -11,7 +11,7 @@ export const API_KEY = apiKey
 export const MODEL = 'nova-2-atc'
 export const UTTERANCE_END_MS = 1000
 
-/* This demo always uses mono sources so we want but a single */
+/* This demo always uses mono sources so we want but a single channel */
 export const CHANNELS = 1
 
 /* Audio input settings */

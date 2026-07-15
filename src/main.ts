@@ -34,7 +34,7 @@ async function main() {
       if (utteranceFragments.length === 0) return null
       const utterance = utteranceFragments.join(' ')
       utteranceFragments = []
-      console.log(Date.now().toLocaleString(), utterance)
+      console.log(new Date().toLocaleTimeString(), utterance)
     }
 
     /* handle final results from deepgram */

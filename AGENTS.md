@@ -5,8 +5,9 @@ Context for agents working in this repo.
 ## What this is
 
 A small demo — **"Deepgram in the Real World: Air Traffic Control"**. It captures
-live microphone audio, streams it to Deepgram's real-time speech-to-text API, and
-prints the transcripts to the console. It uses Deepgram's `nova-2-atc` model, which
+live audio from an input device (a radio, a microphone, or a virtual loopback of an
+online feed), streams it to Deepgram's real-time speech-to-text API, and prints
+timestamped utterances to the console. It uses Deepgram's `nova-2-atc` model, which
 is tuned for air traffic control radio chatter.
 
 This is demo/teaching code, not a production service. Keep it small, readable, and
@@ -14,25 +15,27 @@ easy to follow when explaining it to an audience.
 
 ## Layout
 
-- `src/main.ts` — the whole flow: open a Deepgram connection, wire up event
-  handlers, open a mic input stream, pump PCM frames to Deepgram, print results.
-  `SIGINT` (Ctrl-C) tears everything down cleanly.
+- `src/main.ts` — orchestration: open the Deepgram connection, wire up the
+  message/error handlers, buffer finalized fragments into utterances, then open the
+  audio stream and pump PCM frames to Deepgram. `SIGINT` (Ctrl-C) tears everything
+  down cleanly.
 - `src/config.ts` — loads `.env` via `process.loadEnvFile()` and exports typed
   constants. Throws early if `DEEPGRAM_API_KEY` is missing.
-- `src/audify.ts` — thin shim around the `audify` package. `audify` is CommonJS
-  with dynamic exports that Node's ESM loader can't see, so it's pulled in through
-  `createRequire` and re-exported. `RtAudio` is re-exported as both a value and a
+- `src/audify.ts` — the audio module. Wraps the `audify` package (CommonJS with
+  dynamic exports Node's ESM loader can't see, so it's pulled in via `createRequire`
+  and re-exported) and owns all audio concerns: `findInputDevice`,
+  `openAudioStream`, the `RtAudio` value/type, and the derived `RtAudioDeviceInfo`
   type. Import audio stuff from here, not from `audify` directly.
 
 ## Audio + Deepgram pipeline
 
 Audio is captured as `RTAUDIO_SINT16` (linear16 PCM) at `SAMPLE_RATE`
 (default 48000), in `FRAME_SIZE = 1920` sample frames. `CHANNELS = 1` — RtAudio
-captures a single channel off the device, so mono (a radio) and stereo (a browser
-loopback) sources both work with no mixing on our side. Each frame's PCM buffer
-goes straight to `connection.sendMedia(pcm)`. The Deepgram connection's `encoding`,
-`sample_rate`, and `channels` must match the capture stream or transcription
-garbles.
+captures a single channel off the device (which one is `FIRST_CHANNEL`, from
+`INPUT_CHANNEL`, default 0), so mono (a radio) and stereo (a browser loopback)
+sources both work with no mixing on our side. Each frame's PCM buffer goes straight
+to `sendMedia(...)`. The Deepgram connection's `encoding`, `sample_rate`, and
+`channels` must match the capture stream or transcription garbles.
 
 Segmentation into utterances is driven **only** by `UtteranceEnd` (word-gap based,
 noise-robust); `speech_final` is deliberately ignored because `endpointing`'s 10ms
@@ -61,6 +64,9 @@ npm run build && npm start
 - `INPUT_DEVICE` — optional substring matched against device names (first match
   wins, errors if none found). Defaults to the system default input device.
 - `SAMPLE_RATE` — optional, defaults to 48000.
+- `INPUT_CHANNEL` — optional device channel to capture from, defaults to 0.
+  Override for audio on the right channel (1) or a specific input of a
+  multi-channel interface.
 
 You need a working microphone / input device for this to do anything.
 
