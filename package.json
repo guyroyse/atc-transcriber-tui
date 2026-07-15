@@ -1,0 +1,27 @@
+{
+  "name": "deepgram",
+  "version": "1.0.0",
+  "description": "",
+  "author": "Guy Royse <guy@guy.dev>",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "prettier": "^3.9.5",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@deepgram/sdk": "^5.5.0",
+    "audify": "^1.10.1",
+    "ink": "^7.1.0",
+    "react": "^19.2.7"
+  }
+}
