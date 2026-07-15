@@ -12,6 +12,9 @@
     "moduleResolution": "bundler",
     "moduleDetection": "force",
 
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true

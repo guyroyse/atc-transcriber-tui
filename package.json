@@ -6,7 +6,7 @@
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch src/main.tsx",
     "build": "tsc",
     "start": "node dist/main.js",
     "format": "prettier --write .",
@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
     "prettier": "^3.9.5",
     "tsx": "^4.23.0",
     "typescript": "^7.0.2"
